@@ -18,7 +18,7 @@ import httpx
 import yaml
 from dotenv import load_dotenv
 
-STATE_FILE = Path(".state.json")
+STATE_FILE = Path(os.environ.get("STATE_FILE", ".state.json"))
 WEBHOOK_BACKOFF_SCHEDULE = [5, 15, 60, 300]
 SHUTDOWN_GRACE_SECONDS = 3
 
@@ -135,6 +135,7 @@ def save_state(state: str) -> None:
         "state": state,
         "last_transition": datetime.now(timezone.utc).isoformat(),
     }
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     tmp = STATE_FILE.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, indent=2))
     tmp.replace(STATE_FILE)

@@ -1,0 +1,21 @@
+services:
+  uptime-monitor:
+    build: .
+    container_name: uptime-monitor
+    restart: unless-stopped
+    # Host network lets the container resolve Tailscale MagicDNS (*.ts.net) on the host.
+    network_mode: host
+    env_file: .env
+    environment:
+      STATE_FILE: /data/state.json
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - uptime-monitor-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  uptime-monitor-data:
